@@ -26,7 +26,10 @@ export default {
         role: ["system","user","assistant"].includes(m.role) ? m.role : "user",
         content: String(m.content ?? "").slice(0, 12000)
       }));
-      const result = await env.AI.run("@cf/zai-org/glm-4.7-flash", {
+      const model = typeof body.model === "string" && body.model.startsWith("@cf/")
+        ? body.model
+        : "@cf/zai-org/glm-4.7-flash";
+      const result = await env.AI.run(model, {
         messages: safeMessages,
         max_tokens: Math.min(Number(body.max_tokens) || 700, 1200),
         temperature: 0.7
