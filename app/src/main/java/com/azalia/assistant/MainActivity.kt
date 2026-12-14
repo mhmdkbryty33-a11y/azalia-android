@@ -65,6 +65,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
   val c=URL(endpoint.trimEnd('/')+"/v1/chat/completions").openConnection() as HttpURLConnection
   try{
    c.requestMethod="POST";c.connectTimeout=20000;c.readTimeout=45000;c.doOutput=true;c.setRequestProperty("Content-Type","application/json; charset=utf-8")
+   prefs.getString("token","")?.trim()?.takeIf{it.isNotEmpty()}?.let{c.setRequestProperty("Authorization","Bearer $it")}
    val msgs=JSONArray().put(JSONObject().put("role","system").put("content","تو آزالیا هستی؛ دستیار فارسی‌زبان، صمیمی و دقیق."))
    val h=history();for(i in 0 until h.length()){val m=h.optJSONObject(i)?:continue;msgs.put(JSONObject().put("role",m.optString("role")).put("content",m.optString("content")))}
    val body=JSONObject().put("model",prefs.getString("model","default")).put("messages",msgs)
@@ -78,10 +79,12 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
   val box=LinearLayout(this).apply{orientation=1;setPadding(22,6,22,4)}
   val endpoint=EditText(this).apply{hint="https://your-server.example";setText(prefs.getString("endpoint",""));textSize=14f}
   val model=EditText(this).apply{hint="نام مدل روی سرور";setText(prefs.getString("model","default"));textSize=14f}
+  val token=EditText(this).apply{hint="توکن دسترسی (اختیاری)";setText(prefs.getString("token",""));textSize=14f;inputType= android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD}
   val speak=CheckBox(this).apply{text="خواندن پاسخ با صدای گوشی";isChecked=prefs.getBoolean("speak",true)}
   box.addView(TextView(this).apply{text="نشانی سرور امن HTTPS";setTextColor(Color.DKGRAY)});box.addView(endpoint)
-  box.addView(TextView(this).apply{text="نام مدل";setTextColor(Color.DKGRAY)});box.addView(model);box.addView(speak)
-  AlertDialog.Builder(this).setTitle("تنظیمات آزالیا").setView(box).setPositiveButton("ذخیره"){_,_->prefs.edit().putString("endpoint",endpoint.text.toString().trim()).putString("model",model.text.toString().trim().ifBlank{"default"}).putBoolean("speak",speak.isChecked).apply();Toast.makeText(this,"ذخیره شد",Toast.LENGTH_SHORT).show()}.setNegativeButton("انصراف",null).show()
+  box.addView(TextView(this).apply{text="نام مدل";setTextColor(Color.DKGRAY)});box.addView(model)
+  box.addView(TextView(this).apply{text="توکن دسترسی سرور (در صورت فعال‌سازی)";setTextColor(Color.DKGRAY)});box.addView(token);box.addView(speak)
+  AlertDialog.Builder(this).setTitle("تنظیمات آزالیا").setView(box).setPositiveButton("ذخیره"){_,_->prefs.edit().putString("endpoint",endpoint.text.toString().trim()).putString("model",model.text.toString().trim().ifBlank{"default"}).putString("token",token.text.toString().trim()).putBoolean("speak",speak.isChecked).apply();Toast.makeText(this,"ذخیره شد",Toast.LENGTH_SHORT).show()}.setNegativeButton("انصراف",null).show()
  }
  private fun clearChat(){AlertDialog.Builder(this).setMessage("همه پیام‌ها پاک شوند؟").setPositiveButton("پاک شود"){_,_->prefs.edit().remove("history").apply();messages.removeAllViews();bubble("گفت‌وگوی تازه شروع شد.")}.setNegativeButton("لغو",null).show()}
  private fun listen(){try{val i=Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply{putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);putExtra(RecognizerIntent.EXTRA_LANGUAGE,"fa-IR");putExtra(RecognizerIntent.EXTRA_PROMPT,"با آزالیا صحبت کن")};startActivityForResult(i,41)}catch(_:Exception){Toast.makeText(this,"تشخیص گفتار در دسترس نیست",Toast.LENGTH_LONG).show()}}
