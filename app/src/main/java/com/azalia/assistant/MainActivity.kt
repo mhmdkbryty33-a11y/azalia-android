@@ -45,7 +45,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
  private fun btn(s:String, f:()->Unit)=Button(this).apply { text=s; isAllCaps=false; textSize=12f; setTextColor(Color.WHITE); setBackgroundColor(green); setPadding(7,3,7,3); setOnClickListener{f()} }
  private fun web(u:String){ try{startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(u)))}catch(_:Exception){Toast.makeText(this,"مرورگر در دسترس نیست",Toast.LENGTH_SHORT).show()} }
  private fun history():JSONArray=try{JSONArray(prefs.getString("history","[]"))}catch(_:Exception){JSONArray()}
- private fun bubble(s:String,mine:Boolean,save:Boolean=true){
+ private fun bubble(s:String,mine:Boolean=false,save:Boolean=true){
   val v=TextView(this).apply{text=(if(mine)"من: " else "آزالیا: ")+s;textSize=16f;setTextColor(Color.rgb(38,55,44));setPadding(14,12,14,12);setBackgroundColor(if(mine)Color.rgb(225,238,228) else Color.WHITE)}
   val lp=LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,5,0,5);messages.addView(v,lp)
   if(save){val a=history();a.put(JSONObject().put("role",if(mine)"user" else "assistant").put("content",s));while(a.length()>80)a.remove(0);prefs.edit().putString("history",a.toString()).apply()}
