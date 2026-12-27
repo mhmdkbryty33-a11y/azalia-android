@@ -13,10 +13,16 @@ export default {
     if (url.pathname === "/health") return json({ ok: true, service: "Azalia", ai: !!env.AI });
     if (url.pathname !== "/v1/chat/completions") return json({ error: "Not found" }, 404);
     if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
-    if (env.AZALIA_ACCESS_TOKEN) {
-      const supplied = request.headers.get("Authorization") || "";
-      if (supplied !== `Bearer ${env.AZALIA_ACCESS_TOKEN}`) return json({ error: "Unauthorized" }, 401);
+
+    // Fail closed: never expose the AI endpoint when its access secret is missing.
+    if (!env.AZALIA_ACCESS_TOKEN) {
+      return json({ error: "Server access token is not configured" }, 503);
     }
+    const supplied = request.headers.get("Authorization") || "";
+    if (supplied !== `Bearer ${env.AZALIA_ACCESS_TOKEN}`) {
+      return json({ error: "Unauthorized" }, 401);
+    }
+
     if (!env.AI) return json({ error: "AI binding is not configured" }, 503);
     try {
       const body = await request.json();
