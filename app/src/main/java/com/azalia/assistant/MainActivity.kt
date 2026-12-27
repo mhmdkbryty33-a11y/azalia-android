@@ -46,8 +46,8 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
   tools.addView(btn("جست‌وجو"){web("https://www.google.com/search?q="+Uri.encode(input.text.toString()))})
   tools.addView(btn("پاک‌کردن"){clearChat()}); root.addView(tools)
   val backupTools=LinearLayout(this).apply { gravity=Gravity.CENTER }
-  backupTools.addView(btn("تهیه نسخه پشتیبان"){exportBackup()})
-  backupTools.addView(btn("بازیابی نسخه پشتیبان"){importBackup()})
+  backupTools.addView(btn("پشتیبان‌گیری"){exportBackup()},LinearLayout.LayoutParams(0,-2,1f))
+  backupTools.addView(btn("بازیابی"){importBackup()},LinearLayout.LayoutParams(0,-2,1f))
   root.addView(backupTools)
   setContentView(root); loadHistory()
  }
