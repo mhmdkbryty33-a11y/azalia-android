@@ -106,6 +106,13 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
 
  // Export only chat history and non-secret preferences. The server token is deliberately excluded.
  private fun exportBackup(){
+  AlertDialog.Builder(this)
+   .setTitle("حفاظت از حریم خصوصی")
+   .setMessage("فایل پشتیبان شامل متن گفتگوهاست و رمزگذاری نمی‌شود. آن را فقط در محل امن ذخیره کن و برای دیگران نفرست. توکن سرور داخل فایل قرار نمی‌گیرد.")
+   .setPositiveButton("ادامه"){_,_->createBackupDocument()}
+   .setNegativeButton("لغو",null).show()
+ }
+ private fun createBackupDocument(){
   val data=JSONObject()
    .put("app","azalia-android")
    .put("schemaVersion",1)
